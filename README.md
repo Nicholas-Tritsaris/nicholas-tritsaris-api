@@ -1,106 +1,71 @@
-# nicholas-tritsaris-api
+# Hanshow Nebula Lab
 
-A Virtual Portfolio API that generates an `openapi.yaml` file in OpenAPI 3.0.3 format from my public GitHub repositories and README files.
+A local Windows-first development server and control-panel scaffold for experimenting with a Hanshow Nebula 346Y-N electronic shelf label.
 
-This repository is designed for **GitBook URL import** so the spec can render as a polished, interactive developer portal and refresh automatically as projects change.
+> **Important:** This is a local lab/API scaffold, not a verified Hanshow-compatible backend and not a radio transmitter. It does not claim to pair with or update the label. Actual label communication may require a compatible Hanshow gateway, supported commissioning method, credentials, and the model's documented protocol. The Handy Link app's Config URL may expect Hanshow's own configuration service/API; this project's URL is not guaranteed to be accepted by that app.
 
-## What this repo does
+## What is included
 
-- Fetches all public repositories for `Nicholas-Tritsaris` using the GitHub API.
-- Fetches each repository's `README.md`.
-- Uses the Groq API (`llama3-70b-8192`) to analyze each project and generate:
-  - A professional summary.
-  - Key features.
-  - Tech stack used.
-  - Mock "API responses" for each project.
-  - Suggested project-specific subpaths.
-- Builds a single `openapi.yaml` file compliant with **OpenAPI 3.0.3**.
-- Updates the spec automatically with GitHub Actions every 6 hours.
+- FastAPI server bound to your laptop's LAN interfaces.
+- Browser dashboard at `/`.
+- Health check at `/health`.
+- Local configuration and label inventory endpoints.
+- A safe job queue that records proposed display updates for later protocol integration. It does **not** transmit them to the label.
+- Windows launch scripts and LAN troubleshooting notes.
 
-## Generated API structure
+## Run at school (Windows 10/11)
 
-The generated OpenAPI spec documents a portfolio as if it were an API.
+1. Download/clone this repository onto your laptop.
+2. Open the folder in File Explorer.
+3. Double-click `START-WINDOWS.bat`.
+4. The script installs Python dependencies and starts the server on port **8000**.
+5. On the laptop, open `http://127.0.0.1:8000`.
+6. On your iPhone, connect to the **same Wi-Fi network** and open `http://LAPTOP-IP:8000`, replacing `LAPTOP-IP` with the laptop's Wi-Fi IPv4 address.
 
-### Core endpoints
+To find the laptop IP, open Command Prompt and run:
 
-- `GET /profile` — bio, skills, social links (hardcoded in the script).
-- `GET /repos` — all public repositories with brief summaries.
-- `GET /repos/{name}` — detailed information (summary, tech stack, links) for a specific repo.
-- `GET /repos/{name}/*` — (e.g., `/repos/{name}/features`, `/repos/{name}/usage`) AI-generated specific sub-paths for each project based on its README content.
-
-## Repository layout
-
-```text
-.
-├── .github/
-│   └── workflows/
-│       └── update-api.yml
-├── generate_openapi.py
-├── openapi.yaml
-├── requirements.txt
-├── .gitignore
-└── README.md
+```bat
+ipconfig
 ```
 
-## Required secrets
+Under the active Wi-Fi adapter, find **IPv4 Address** (often something like `192.168.x.x` or `10.x.x.x`). Do not use `192.0.2.1`; that address range is reserved for documentation examples and is not your laptop.
 
-Add the following repository secrets in: **Settings -> Secrets and variables -> Actions**
+## Windows firewall / school Wi-Fi
 
-### Required
+- Allow Python on **Private networks** if Windows asks.
+- If the school Wi-Fi uses client isolation, devices may be blocked from connecting to each other. In that case, your iPhone will not reach the laptop even when both show the same Wi-Fi name.
+- School networks may block local device-to-device traffic or unknown services. Do not bypass school network controls; test on a network where you have permission.
+- Keep the server on a trusted network. It is intended for local testing, not direct public internet exposure.
 
-- `GROQ_API_KEY` — your Groq API key.
+## Handy Link Config URL
 
-### Provided automatically in GitHub Actions
+The app's Config URL is likely a vendor service/configuration endpoint, not simply any web server address. You can test basic reachability with this server's URL, for example `http://192.168.1.20:8000`, **only if the app accepts HTTP**. If it requires HTTPS or expects a Hanshow-specific response/API, this lab server will not be sufficient. A successful browser health check proves only that the local server is reachable, not that Handy Link will authenticate or that the label can be programmed.
 
-- `GITHUB_TOKEN` — GitHub Actions provides this automatically to workflows to fetch repositories and push updates.
+## API
 
-## Local usage
+- `GET /` — dashboard
+- `GET /health` — server status and LAN bind info
+- `GET /api/config` — lab configuration
+- `GET /api/labels` — saved label inventory
+- `POST /api/labels` — add/update a label record
+- `GET /api/jobs` — inspect queued display jobs
+- `POST /api/jobs` — queue a proposed display job (not transmitted)
 
-To run the generator locally, you'll need to set the environment variables:
+Example:
 
-```bash
-export GROQ_API_KEY="your_key_here"
-export GITHUB_TOKEN="your_token_here" # optional for public repos, but recommended for rate limits
-python generate_openapi.py
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-This will create or update: `openapi.yaml`
+## Development
 
-## GitHub Actions automation
-
-The workflow runs every 6 hours using this cron schedule: `0 */6 * * *`. It will check out the repository, install dependencies, run `generate_openapi.py`, and commit and push any updated `openapi.yaml`.
-
-## Connect to GitBook
-
-GitBook supports adding an OpenAPI specification by **URL**, and when the spec is linked to a URL, GitBook checks for updates automatically every 6 hours.
-
-### Steps
-
-1. Push this repository to GitHub.
-2. Open `openapi.yaml` in the repository.
-3. Click **Raw**.
-4. Copy the raw file URL.
-5. In GitBook, open the **OpenAPI** section.
-6. Click **Add specification**.
-7. Give it a name.
-8. Choose **URL**.
-9. Paste the raw `openapi.yaml` URL.
-
-After that, GitBook will generate the API reference from your spec.
-
-### Example raw URL format
-
-```text
-https://raw.githubusercontent.com/Nicholas-Tritsaris/nicholas-tritsaris-api/main/openapi.yaml
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+py -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-## Notes
+## Next protocol step
 
-- This repository generates an API specification, not a live backend service.
-- The OpenAPI document is intended for documentation and presentation purposes.
-- The quality of project summaries and generated subpaths depends on the available README content.
-- GitBook can also be refreshed manually with **Check for updates** if you do not want to wait for the next sync cycle.
-
-## License
-
-This project is open-source. Choose the license that fits your portfolio and reuse goals.
+Before implementing real label updates, identify the actual transport and controller for the 346Y-N, and obtain legitimate protocol/API documentation or a supported gateway. Do not assume Bluetooth, NFC, Wi-Fi, or a particular radio band from the model name alone.
