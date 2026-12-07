@@ -69,3 +69,10 @@ py -m uvicorn app:app --host 0.0.0.0 --port 8000
 ## Next protocol step
 
 Before implementing real label updates, identify the actual transport and controller for the 346Y-N, and obtain legitimate protocol/API documentation or a supported gateway. Do not assume Bluetooth, NFC, Wi-Fi, or a particular radio band from the model name alone.
+
+
+## Android NFC Inspector
+
+A read-only Android diagnostic project for the Hanshow Nebula Type 4 NFC interface is in [android-nfc-inspector](android-nfc-inspector/README.md).
+
+The GitHub Actions workflow **Build Android NFC Inspector** builds a debug APK. Open the latest successful workflow run under Actions and download the `nebula-nfc-inspector-debug` artifact.
