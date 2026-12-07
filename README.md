@@ -76,3 +76,8 @@ Before implementing real label updates, identify the actual transport and contro
 A read-only Android diagnostic project for the Hanshow Nebula Type 4 NFC interface is in [android-nfc-inspector](android-nfc-inspector/README.md).
 
 The GitHub Actions workflow **Build Android NFC Inspector** builds a debug APK. Open the latest successful workflow run under Actions and download the `nebula-nfc-inspector-debug` artifact.
+
+
+## Windows Android build
+
+Inside `android-nfc-inspector`, run `SETUP-WINDOWS.bat` once, then `BUILD-WINDOWS.bat`. The project includes `gradlew.bat` and a `gradle.bat` alias; no system Gradle installation is required. Android Studio and Android SDK Platform 35 are still required. See [the Windows build guide](android-nfc-inspector/README.md).
